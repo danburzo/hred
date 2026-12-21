@@ -101,5 +101,5 @@ stdin
 		} else {
 			out = (opts.raw || opts.r) && typeof res === 'string' ? res : JSON.stringify(res, null, 2);
 		}
-		stdout.write(out);
+		stdout.write(out + '\n');
 	});
