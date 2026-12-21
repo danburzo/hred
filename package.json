@@ -1,6 +1,6 @@
 {
   "name": "hred",
-  "version": "1.5.1",
+  "version": "2.0.0",
   "main": "index.js",
   "type": "module",
   "repository": "git@github.com:danburzo/hred.git",
