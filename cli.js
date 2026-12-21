@@ -1,37 +1,58 @@
 #!/usr/bin/env node
-let opsh = require('opsh');
-let hred = require('./index.js');
-let pkg = require('./package.json');
-let fs = require('fs');
+import { readFile } from 'node:fs/promises';
+import { parseArgs } from 'node:util';
+import hred from './index.js';
 
 let { stdin, stdout } = process;
 
-// Set of options accepting an argument
-let accepts_optarg = new Set(['u', 'url', 'f', 'file']);
+async function getPackage() {
+	return JSON.parse(
+		await readFile(new URL('./package.json', import.meta.url))
+	);
+}
 
-// Accumulate options and their arguments on the one hand,
-// and operands, on the other
-let opts = {}; 
-let operands = [];
-opsh(process.argv.slice(2), {
-	option(option, value) {
-		opts[option] = value !== undefined ? value : true;
-	},
-	operand(operand, opt) {
-		if (opt !== undefined && accepts_optarg.has(opt)) {
-			opts[opt] = operand;
-		} else {
-			operands.push(operand);
+const { positionals: operands, values: options } = parseArgs({
+	options: {
+		help: {
+			type: 'boolean',
+			short: 'h'
+		},
+		version: {
+			type: 'boolean',
+			short: 'v'
+		},
+		file: {
+			type: 'string',
+			short: 'f'
+		},
+		url: {
+			type: 'string',
+			short: 'u'
+		},
+		raw: {
+			type: 'boolean',
+			short: 'r'
+		},
+		concat: {
+			type: 'boolean',
+			short: 'c'
+		},
+		xml: {
+			type:'boolean',
+			short: 'x'
 		}
-	}
+	},
+	allowPositionals: true
 });
 
-if (opts.version || opts.V) {
+if (options.version) {
+	const pkg = await getPackage();
 	console.log(pkg.version);
 	process.exit(0);
 }
 
-if (opts.help || opts.h) {
+if (options.help) {
+	const pkg = await getPackage();
 	console.log(
 `hred version ${pkg.version}
 
@@ -78,7 +99,7 @@ Read the titles and definitions of HTTP response codes from a MDN page:
 	process.exit(0);
 }
 
-let query = opts.f || opts.file ? fs.readFileSync(opts.f || opts.file, 'utf8') : operands[0];
+let query = options.file ? await readFile(options.file, 'utf8') : operands[0];
 
 let content = '';
 
@@ -90,16 +111,16 @@ stdin
 			content += chunk;
 		}
 	}).on('end', () => {
-		let res = hred(content, query || '^', opts.url || opts.u, (opts.x || opts.xml) ? 'application/xml' : 'text/html'), out;
-		if ((opts.concat || opts.c) && Array.isArray(res)) {
+		let res = hred(content, query || '^', options.url, options.xml ? 'application/xml' : 'text/html'), out;
+		if ((options.concat) && Array.isArray(res)) {
 			out = res.map(it => {
-				if ((opts.raw || opts.r) && typeof it === 'string') {
+				if (options.raw && typeof it === 'string') {
 					return it;
 				}
 				return JSON.stringify(it, null, 2);
 			}).join('\n');
 		} else {
-			out = (opts.raw || opts.r) && typeof res === 'string' ? res : JSON.stringify(res, null, 2);
+			out = options.raw && typeof res === 'string' ? res : JSON.stringify(res, null, 2);
 		}
 		stdout.write(out + '\n');
 	});

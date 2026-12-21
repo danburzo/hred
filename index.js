@@ -1,7 +1,7 @@
-let { JSDOM } = require('jsdom');
-let qsx = require('qsx');
+import { JSDOM } from 'jsdom';
+import qsx from 'qsx';
 
-module.exports = function(content, query, url, contentType) {
+export default function(content, query, url, contentType) {
 	let doc = new JSDOM(content, { url, contentType }).window.document;
 	return qsx(doc, query);
 }

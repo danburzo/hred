@@ -2,12 +2,12 @@
   "name": "hred",
   "version": "1.5.1",
   "main": "index.js",
+  "type": "module",
   "repository": "git@github.com:danburzo/hred.git",
   "author": "Dan Burzo <dan@danburzo.ro>",
   "license": "MIT",
   "dependencies": {
-    "jsdom": "^16.6.0",
-    "opsh": "^1.0.0",
+    "jsdom": "^31.3.0",
     "qsx": "^3.3.0"
   },
   "bin": {
