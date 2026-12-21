@@ -122,5 +122,7 @@ stdin
 		} else {
 			out = options.raw && typeof res === 'string' ? res : JSON.stringify(res, null, 2);
 		}
-		stdout.write(out + '\n');
+		if (out) {
+			stdout.write(out + '\n');
+		}
 	});
